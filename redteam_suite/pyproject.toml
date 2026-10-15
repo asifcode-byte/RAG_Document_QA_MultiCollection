@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "redteam-suite"
+version = "0.1.0"
+description = "Generic safety/red-team test harness for LLM and multi-agent applications"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Proprietary - internal use" }
+dependencies = []  # core is stdlib-only
+
+[project.optional-dependencies]
+# External scanners are called as separate tools; install what you need.
+integrations = ["garak", "pyrit"]
+dev = ["pytest"]
+
+[project.scripts]
+redteam-suite = "redteam_suite.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["redteam_suite*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

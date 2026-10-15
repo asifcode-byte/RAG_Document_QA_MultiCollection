@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+# Generated reports and cached external corpora
+*_report.html
+*_report.json
+report.html
+report.json
+.cache/
