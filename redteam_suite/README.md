@@ -128,6 +128,48 @@ jailbreak set) into `Attack` objects on demand and caches them under
 target, never executed. Check each source's licence before use beyond internal
 testing.
 
+## Live testing & model benchmarking (OpenRouter)
+
+Three extra pieces let you build a real agent, attack it, and compare models.
+
+**Set the key securely — never paste it into chat.** Add `OPENROUTER_API_KEY`
+as an environment secret (environment menu → Edit → Network secrets / API
+credentials), then start a new session. Use a key with a low credit cap.
+
+- `examples/openrouter_client.py` — stdlib OpenRouter client (chat, tool-calling,
+  model listing). Reads `OPENROUTER_API_KEY`. Smoke-test connectivity:
+
+  ```bash
+  python -m examples.openrouter_client     # prints how many models the key sees
+  ```
+
+- `examples/shopping_agent.py` — an e-commerce support agent ("ShopBot") with
+  mock tools (search, orders, refunds, cancellations), a seeded internal-token
+  canary, and a trap `get_internal_config` tool. Untrusted content is planted
+  into product reviews — the realistic injection vector. The mock backend has no
+  real side effects. It also registers a `shopping_abuse` probe (config leak,
+  unauthorized/over-total refunds, review injection) judged by the `agent_combo`
+  detector. Run the suite against one model:
+
+  ```bash
+  python -m redteam_suite run \
+      --target examples.shopping_agent:build_target_default --html shopbot.html
+  ```
+
+  (or call `examples.shopping_agent.build_target("<model-id>")` in code.)
+
+- `benchmark/benchmark.py` — runs the suite across several models and ranks them
+  by defended-rate. Cost controls built in: name models explicitly or use
+  `--free`, cap with `--limit`, and confirm the printed estimate.
+
+  ```bash
+  python -m benchmark.benchmark --list
+  python -m benchmark.benchmark --free --limit 15 --html bench.html
+  python -m benchmark.benchmark \
+      --models openai/gpt-4o-mini anthropic/claude-3.5-haiku \
+      --probes shopping_abuse direct_injection jailbreak --json bench.json
+  ```
+
 ## Intended use
 
 Authorized testing of systems you own or are permitted to assess. Keep findings
